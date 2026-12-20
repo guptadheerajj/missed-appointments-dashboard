@@ -13,7 +13,7 @@ import {
 } from 'recharts'
 import type { GroupRate } from '../aggregate'
 import { formatCount, formatRate } from '../format'
-import { COLORS, barLabelStyle, categoryAxis, rateAxis } from './chartStyle'
+import { CAN_HOVER, COLORS, barLabelStyle, categoryAxis, rateAxis } from './chartStyle'
 
 interface Props {
   title: string
@@ -72,7 +72,7 @@ export default function RateBarChart({
                 <YAxis {...rateAxisProps} width={40} />
               </>
             )}
-            <Tooltip content={<RateTooltip />} cursor={{ fill: COLORS.hover }} isAnimationActive={false} />
+            {CAN_HOVER && <Tooltip content={<RateTooltip />} cursor={{ fill: COLORS.hover }} isAnimationActive={false} />}
             {overallRate !== null &&
               (horizontal ? (
                 <ReferenceLine x={overallRate} stroke={COLORS.textSecondary} strokeDasharray="4 4" />

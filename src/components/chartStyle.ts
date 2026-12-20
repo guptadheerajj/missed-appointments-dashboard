@@ -1,3 +1,6 @@
+// false on phones and tablets: a touch there would open the tooltip and leave it stuck while scrolling
+export const CAN_HOVER = window.matchMedia('(hover: hover)').matches
+
 export const COLORS = {
   accent: '#2a78d6',
   accentLight: '#9ec5f4',

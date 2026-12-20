@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, 
 import type { Appointment, Dataset } from '../data'
 import { pivot } from '../aggregate'
 import { formatCount, formatRate } from '../format'
-import { COLORS, barLabelStyle, categoryAxis, rateAxis } from './chartStyle'
+import { CAN_HOVER, COLORS, barLabelStyle, categoryAxis, rateAxis } from './chartStyle'
 
 interface Props {
   rows: Appointment[]
@@ -54,7 +54,7 @@ export default function SmsChart({ rows, labels, bands }: Props) {
             <CartesianGrid stroke={COLORS.grid} horizontal={false} />
             <XAxis {...rateAxis(data.flatMap((d) => [d.without, d.with]))} />
             <YAxis {...categoryAxis} dataKey="band" width={80} />
-            <Tooltip content={<SmsTooltip />} cursor={{ fill: COLORS.hover }} isAnimationActive={false} />
+            {CAN_HOVER && <Tooltip content={<SmsTooltip />} cursor={{ fill: COLORS.hover }} isAnimationActive={false} />}
             <Bar dataKey="without" fill={COLORS.comparison} maxBarSize={24} radius={[0, 4, 4, 0]} isAnimationActive={false}>
               <LabelList dataKey="without" position="right" formatter={(r) => (r == null ? '' : formatRate(r as number))} style={barLabelStyle} />
             </Bar>
