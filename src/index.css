@@ -1,7 +1,19 @@
+:root {
+  --accent: #2a78d6;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #898781;
+  --border: rgba(11, 11, 11, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   background: #fff;
-  color: #1f2937;
+  color: var(--text-primary);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
 }
@@ -9,5 +21,144 @@ body {
 .page {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 32px 16px 64px;
+}
+
+/* Header */
+.page-header h1 {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.summary {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+}
+
+.definition {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* Key numbers */
+.key-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 28px 0;
+}
+
+.tile {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.tile-label {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.tile-value {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 4px 0;
+}
+
+.tile-note {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+/* Charts */
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: 16px;
+}
+
+.chart-card {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  min-width: 0; /* lets charts shrink in the grid */
+}
+
+.chart-card h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.chart-subtitle {
+  margin: 0 0 8px;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.chart-key,
+.axis-caption {
+  margin: 0 0 4px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.axis-caption {
+  color: var(--text-muted);
+}
+
+.key-line {
+  display: inline-block;
+  width: 18px;
+  border-top: 1.5px dashed var(--text-secondary);
+}
+
+.key-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 2px;
+}
+
+.chart-key .key-swatch:not(:first-child) {
+  margin-left: 8px;
+}
+
+/* keeps labels readable over the dashed line */
+.chart-card .recharts-label-list text {
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.empty {
+  color: var(--text-muted);
+  padding: 48px 0;
+  text-align: center;
+}
+
+.tooltip {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 0.8125rem;
+  box-shadow: 0 2px 8px rgba(11, 11, 11, 0.08);
+}
+
+.tooltip strong {
+  font-size: 0.9375rem;
+}
+
+.tooltip-muted {
+  color: var(--text-muted);
 }

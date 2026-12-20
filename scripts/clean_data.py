@@ -1,12 +1,4 @@
-"""
-Clean the Kaggle "Medical Appointment No Shows" CSV and write the compact
-JSON file that the dashboard loads.
-
-Run:  .venv/Scripts/python scripts/clean_data.py
-
-findings.py imports load_clean_data() from here, so the findings tables and
-the page always use exactly the same cleaned data.
-"""
+"""Clean the raw Kaggle CSV and write public/data/appointments.json."""
 
 import json
 import sys
@@ -18,38 +10,34 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW_CSV = ROOT / "data" / "raw" / "noshowappointments.csv"
 OUT_JSON = ROOT / "public" / "data" / "appointments.json"
 
-# pd.cut bins are (left, right], so a left edge of -1 includes age 0
+# bins are right-inclusive, -1 so age 0 is included
 AGE_BINS = [-1, 17, 35, 55, 200]
 AGE_LABELS = ["0-17", "18-35", "36-55", "56+"]
 
 WAIT_BINS = [-1, 0, 2, 7, 14, 30, 10_000]
 WAIT_LABELS = ["Same day", "1-2 days", "3-7 days", "8-14 days", "15-30 days", "31+ days"]
 
-# The data has no Sunday appointments
+# no Sunday appointments in the data
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
 GENDERS = {"F": "Female", "M": "Male"}
 
-# Order of the values in each JSON row. The page decodes rows using this list.
+# must match FIELDS in src/data.ts
 ROW_FIELDS = ["date", "gender", "ageGroup", "sms", "waitBand", "weekday", "neighbourhood", "missed"]
 
 
 def load_clean_data():
-    """Return (cleaned DataFrame, cleaning summary dict)."""
     df = pd.read_csv(RAW_CSV)
     start_rows = len(df)
 
     df = df.rename(columns={"Hipertension": "Hypertension", "Handcap": "Handicap"})
 
-    # "No-show" = "Yes" means the patient did NOT come. Replace it with
-    # missed = 1 (did not come) / 0 (came), so the missed rate is the mean.
+    # No-show == "Yes" means the patient did not come
     df["missed"] = (df["No-show"] == "Yes").astype(int)
     df = df.drop(columns="No-show")
 
-    # ScheduledDay has a time of day, AppointmentDay is always midnight.
-    # Keep only the date part of both, otherwise every same-day appointment
-    # looks like it happened before it was booked. (The times are local
-    # clinic hours, 06:00-21:00, so dropping them never changes the day.)
+    # compare dates only: AppointmentDay has no time, so same-day bookings
+    # would otherwise look like they were made after the appointment
     df["bookingDate"] = pd.to_datetime(df["ScheduledDay"]).dt.tz_localize(None).dt.normalize()
     df["appointmentDate"] = pd.to_datetime(df["AppointmentDay"]).dt.tz_localize(None).dt.normalize()
     df["waitDays"] = (df["appointmentDate"] - df["bookingDate"]).dt.days
@@ -60,8 +48,7 @@ def load_clean_data():
     booked_after = df["waitDays"] < 0
     df = df[~booked_after]
 
-    # Handicap should be 0/1 but some rows hold 2-4 (likely the number of
-    # disabilities). Keep the rows and treat any value above 0 as "yes".
+    # some rows have 2-4 (number of disabilities), treat as yes
     handicap_recoded = int((df["Handicap"] > 1).sum())
     df["Handicap"] = (df["Handicap"] > 0).astype(int)
 
@@ -70,7 +57,6 @@ def load_clean_data():
     df["weekday"] = pd.Categorical(df["appointmentDate"].dt.day_name(), categories=WEEKDAYS)
     df["gender"] = df["Gender"].map(GENDERS)
 
-    # Every row must land in a band; a missing value here means a bin edge is wrong
     assert df[["ageGroup", "waitBand", "weekday", "gender"]].notna().all().all()
 
     summary = {
@@ -87,8 +73,6 @@ def load_clean_data():
 
 
 def to_compact_json(df, summary):
-    """Build the JSON for the page: every category becomes a small number
-    code that points into a label list, so the file stays small."""
     dates = sorted(df["appointmentDate"].dt.strftime("%Y-%m-%d").unique())
     neighbourhoods = sorted(df["Neighbourhood"].unique())
 
@@ -102,7 +86,7 @@ def to_compact_json(df, summary):
         "neighbourhood": neighbourhoods,
     }
 
-    # .codes gives each value's position in its label list
+    # each value is stored as its index in the label list
     codes = pd.DataFrame({
         "date": pd.Categorical(df["appointmentDate"].dt.strftime("%Y-%m-%d"), categories=dates).codes,
         "gender": pd.Categorical(df["gender"], categories=labels["gender"]).codes,
@@ -128,7 +112,6 @@ def to_compact_json(df, summary):
 
 
 def main():
-    # The Windows terminal is not UTF-8 by default; neighbourhood names have accents
     sys.stdout.reconfigure(encoding="utf-8")
 
     df, summary = load_clean_data()
