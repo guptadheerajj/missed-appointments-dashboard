@@ -4,6 +4,5 @@ dist/
 __pycache__/
 .vercel/
 
-# Raw Kaggle CSV is not committed: download it from the link in CLAUDE.md.
-# The cleaned public/data/appointments.json IS committed (Vercel serves it).
 data/raw/*.csv
+findings.txt
