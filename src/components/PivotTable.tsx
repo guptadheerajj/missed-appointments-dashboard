@@ -90,7 +90,7 @@ function PivotTable({ rows, labels }: Props) {
   return (
     <section className="pivot-section" aria-labelledby="pivot-heading">
       <h2 id="pivot-heading">Pivot table</h2>
-      <p className="section-intro">Group the appointments by any two fields. The filters above apply here too.</p>
+      <p className="section-intro">Pick what to show in the rows and columns. The filters above also apply here.</p>
 
       <div className="pivot-controls">
         <FieldSelect id="pivot-rows" label="Rows" fields={ROW_FIELDS} value={rowField} onChange={changeRowField} />

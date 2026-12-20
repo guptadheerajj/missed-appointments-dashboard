@@ -34,10 +34,10 @@ export default function SmsChart({ rows, labels, bands }: Props) {
   return (
     <figure className="chart-card">
       <figcaption>
-        <h3>Missed appointment rate with and without an SMS reminder</h3>
+        <h3>With the same wait, people with an SMS reminder missed fewer appointments</h3>
         <p className="chart-subtitle">
-          Compared within the same waiting time. Reminders were only sent for appointments booked 3 or more days
-          ahead, so only those are shown.
+          Reminders were only sent for appointments 3 or more days away. Each pair of bars compares people who waited
+          the same time.
         </p>
         <p className="chart-key">
           <span className="key-swatch" style={{ background: COLORS.comparison }} /> No SMS reminder

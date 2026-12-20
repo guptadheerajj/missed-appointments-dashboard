@@ -1,9 +1,12 @@
 import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { loadDataset, type Appointment, type Dataset } from './data'
-import { groupRates, pivot, totals, type Totals } from './aggregate'
+import { groupRates, totals } from './aggregate'
 import { applyFilters, noFilters, type Filters } from './filters'
 import { formatCount, formatDate, formatRate } from './format'
+import { keyFacts, type KeyFacts } from './keyFacts'
+import AboutData from './components/AboutData'
 import FilterBar from './components/FilterBar'
+import KeyFinding from './components/KeyFinding'
 import KeyNumbers from './components/KeyNumbers'
 import PivotTable from './components/PivotTable'
 import RateBarChart from './components/RateBarChart'
@@ -27,8 +30,7 @@ export default function App() {
 }
 
 interface Fixed {
-  overall: Totals
-  smsBands: number[]
+  facts: KeyFacts
   bigNeighbourhoods: Set<number>
 }
 
@@ -37,15 +39,12 @@ function Dashboard({ dataset }: { dataset: Dataset }) {
 
   // from the full data, not affected by filters
   const fixed: Fixed = useMemo(() => {
-    const smsBands = pivot(allRows, 'waitBand', 'sms', labels)
-      .map((row, code) => ({ code, withSms: row.cells[1].appointments }))
-      .filter((band) => band.withSms > 0)
-      .map((band) => band.code)
     const bigNeighbourhoods = groupRates(allRows, 'neighbourhood', labels)
       .filter((group) => group.appointments >= MIN_NEIGHBOURHOOD_APPOINTMENTS)
       .map((group) => group.code)
-    return { overall: totals(allRows), smsBands, bigNeighbourhoods: new Set(bigNeighbourhoods) }
+    return { facts: keyFacts(allRows, labels), bigNeighbourhoods: new Set(bigNeighbourhoods) }
   }, [allRows, labels])
+  const { facts } = fixed
 
   const [filters, setFilters] = useState(() => noFilters(labels))
   // buttons update at once; the charts catch up a moment later and are dimmed meanwhile
@@ -60,12 +59,13 @@ function Dashboard({ dataset }: { dataset: Dataset }) {
       <header className="page-header">
         <h1>Missed medical appointments in Vitória, Brazil</h1>
         <p className="summary">
-          {formatRate(fixed.overall.rate)} of booked appointments were missed: {formatCount(fixed.overall.missed)} of{' '}
-          {formatCount(fixed.overall.appointments)} appointments at public clinics between {formatDate(firstDate)} and{' '}
-          {formatDate(lastDate)}.
+          The longer people wait for an appointment, the more likely they are to miss it. Only{' '}
+          {formatRate(facts.sameDay.rate)} of same-day appointments were missed, compared with{' '}
+          {formatRate(facts.longestWait.rate)} when people booked more than 30 days ahead.
         </p>
         <p className="definition">
-          A missed appointment means the patient had a booked appointment but did not come.
+          Based on {formatCount(facts.overall.appointments)} appointments at public clinics from {formatDate(firstDate)}{' '}
+          to {formatDate(lastDate)}. A missed appointment means the patient had a booked appointment but did not come.
         </p>
       </header>
 
@@ -85,6 +85,9 @@ function Dashboard({ dataset }: { dataset: Dataset }) {
         <Charts allRows={allRows} rows={rows} filters={shownFilters} labels={labels} fixed={fixed} />
         <PivotTable rows={rows} labels={labels} />
       </div>
+
+      <KeyFinding facts={facts} />
+      <AboutData meta={meta} />
     </main>
   )
 }
@@ -112,18 +115,18 @@ const Charts = memo(function Charts({ allRows, rows, filters, labels, fixed }: C
   return (
     <section className="charts">
       <RateBarChart
+        title="The longer patients wait, the more appointments they miss"
+        subtitle="Days between booking and the appointment"
+        data={groupRates(rows, 'waitBand', labels)}
+        overallRate={overallRate}
+      />
+      <SmsChart rows={rowsAllSms} labels={labels} bands={fixed.facts.smsBandCodes} />
+      <RateBarChart
         title="Missed appointment rate by age group"
         subtitle="Patient age in years"
         data={groupRates(rowsAllAges, 'ageGroup', labels)}
         overallRate={totals(rowsAllAges).rate}
         highlight={filters.ageGroup}
-      />
-      <SmsChart rows={rowsAllSms} labels={labels} bands={fixed.smsBands} />
-      <RateBarChart
-        title="Missed appointment rate by waiting time"
-        subtitle="Days between booking and the appointment"
-        data={groupRates(rows, 'waitBand', labels)}
-        overallRate={overallRate}
       />
       <RateBarChart
         title="Neighbourhoods with the highest missed appointment rate"
