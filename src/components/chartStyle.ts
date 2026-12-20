@@ -1,5 +1,6 @@
 export const COLORS = {
   accent: '#2a78d6',
+  accentLight: '#9ec5f4',
   comparison: '#898781', // "no SMS" bars
   textPrimary: '#0b0b0b',
   textSecondary: '#52514e',

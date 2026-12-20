@@ -5,9 +5,10 @@ import { formatCount, formatRate } from '../format'
 interface Props {
   rows: Appointment[]
   labels: Dataset['labels']
+  total: number
 }
 
-export default function KeyNumbers({ rows, labels }: Props) {
+export default function KeyNumbers({ rows, labels, total }: Props) {
   const all = totals(rows)
   const sameDayCode = labels.waitBand.indexOf('Same day')
   const sameDay = rows.filter((row) => row.waitBand === sameDayCode).length
@@ -16,7 +17,11 @@ export default function KeyNumbers({ rows, labels }: Props) {
 
   return (
     <section className="key-numbers" aria-label="Key numbers">
-      <Tile label="Appointments" value={formatCount(all.appointments)} note="booked appointments in the data" />
+      <Tile
+        label="Appointments"
+        value={formatCount(all.appointments)}
+        note={all.appointments === total ? 'booked appointments in the data' : `of ${formatCount(total)} in the data`}
+      />
       <Tile
         label="Missed appointment rate"
         value={formatRate(all.rate)}

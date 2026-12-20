@@ -1,4 +1,16 @@
-import { Bar, BarChart, CartesianGrid, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  Rectangle,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  type BarShapeProps,
+} from 'recharts'
 import type { GroupRate } from '../aggregate'
 import { formatCount, formatRate } from '../format'
 import { COLORS, barLabelStyle, categoryAxis, rateAxis } from './chartStyle'
@@ -9,9 +21,19 @@ interface Props {
   data: GroupRate[]
   overallRate: number | null
   horizontal?: boolean
+  highlight?: number | null // group code to emphasise, others are drawn lighter
+  emptyMessage?: string
 }
 
-export default function RateBarChart({ title, subtitle, data, overallRate, horizontal = false }: Props) {
+export default function RateBarChart({
+  title,
+  subtitle,
+  data,
+  overallRate,
+  horizontal = false,
+  highlight = null,
+  emptyMessage = 'No appointments match the filters.',
+}: Props) {
   const bars = data.filter((group) => group.rate !== null)
   const height = horizontal ? 56 + bars.length * 34 : 300
   const rateAxisProps = rateAxis(bars.map((group) => group.rate))
@@ -30,7 +52,7 @@ export default function RateBarChart({ title, subtitle, data, overallRate, horiz
       </figcaption>
 
       {bars.length === 0 ? (
-        <p className="empty">No appointments match the filters.</p>
+        <p className="empty">{emptyMessage}</p>
       ) : (
         <ResponsiveContainer width="100%" height={height}>
           <BarChart
@@ -63,6 +85,12 @@ export default function RateBarChart({ title, subtitle, data, overallRate, horiz
               maxBarSize={24}
               radius={horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]}
               isAnimationActive={false}
+              shape={(props: BarShapeProps) => (
+                <Rectangle
+                  {...props}
+                  fill={highlight === null || highlight === props.payload.code ? COLORS.accent : COLORS.accentLight}
+                />
+              )}
             >
               <LabelList
                 dataKey="rate"
