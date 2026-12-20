@@ -5,6 +5,7 @@ import { applyFilters, noFilters, type Filters } from './filters'
 import { formatCount, formatDate, formatRate } from './format'
 import FilterBar from './components/FilterBar'
 import KeyNumbers from './components/KeyNumbers'
+import PivotTable from './components/PivotTable'
 import RateBarChart from './components/RateBarChart'
 import SmsChart from './components/SmsChart'
 
@@ -82,6 +83,7 @@ function Dashboard({ dataset }: { dataset: Dataset }) {
 
       <div className={updating ? 'updating' : undefined}>
         <Charts allRows={allRows} rows={rows} filters={shownFilters} labels={labels} fixed={fixed} />
+        <PivotTable rows={rows} labels={labels} />
       </div>
     </main>
   )
